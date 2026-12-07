@@ -4436,7 +4436,7 @@ const CStringA CPartFile::GetProgressString(uint16 size) const
 				// paint
 				uint8 color;
 				if (i < (UINT)m_SrcPartFrequency.GetCount())
-					color = crSources[min((m_SrcPartFrequency[i] + 1) / 2, (int)sizeof crSources - 1)];
+					color = crSources[min((m_SrcPartFrequency[i] + 1) / 2, (int)sizeof crSources - 2)]; // the last is NUL
 				else
 					color = crSources[0]; //crMissing
 				CharFillRange(my_ChunkBar, (uint32)((float)start * unit), (uint32)((float)end * unit + 1), color);
