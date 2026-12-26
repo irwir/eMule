@@ -424,7 +424,7 @@ void CKeyEntry::MergeIPsAndFilenames(CKeyEntry *pFromEntry)
 		m_aFileNames.InsertAt(0, &pFromEntry->m_aFileNames);
 		if (!sNewName.IsEmpty()) {
 			for (INT_PTR i = 0; i < k; ++i) {
-				structFileNameEntry &oldEntry = pFromEntry->m_aFileNames[i];
+				structFileNameEntry &oldEntry = m_aFileNames[i]; // old names were inserted at the beginning
 				if (EqualKadTagStr(sNewName, oldEntry.m_fileName)) {
 					// file names of new and old entries match
 					oldEntry.m_uPopularityIndex += static_cast<uint32>(!bFastRefresh);	//increase popularity index
