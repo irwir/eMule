@@ -24,7 +24,7 @@ bool CIni::Load()
 		CStringA &r(m_lines[i]);
 		r.Trim("\n\r");
 		int len0 = r.GetLength();
-		r.Trim();
+		r.Trim(" \t"); //not Trim(): isspace() may accept 0xA0, the last byte of some UTF-8 characters
 		int l = r.GetLength();
 		if (l > 2 && r[0] == '[') {
 			if (r[l - 1] == ']') {
@@ -37,9 +37,9 @@ bool CIni::Load()
 			int j = r.Find('=') - 1;
 			if (j >= 0) {
 				int k = j + 2;
-				while (r[k] && r[k] <= ' ')
+				while (r[k] && (BYTE)r[k] <= ' ')
 					++k;
-				while (j && r[j] <= ' ')
+				while (j && (BYTE)r[j] <= ' ')
 					--j;
 				k -= ++j;
 				if (k > 2) {
@@ -131,7 +131,7 @@ bool CIni::PutEmuleProfile(LPCTSTR section, LPCTSTR key, LPCSTR value)
 	CStringA k(key);
 	k.Trim();
 	CStringA v(value ? value : "");
-	v.Trim();
+	v.Trim(" \t");
 	if (i >= m_lines.GetCount()) {
 		if (!value)
 			return true;
@@ -809,7 +809,7 @@ void CIni::Write(LPCTSTR lpszSection, LPCTSTR lpszEntry, LPCTSTR lpszValue)
 
 void CIni::WriteUTF8(LPCTSTR lpszSection, LPCTSTR lpszEntry, LPCTSTR lpszValue)
 {
-	PutEmuleProfile(lpszSection, lpszEntry, lpszValue ? CStringA(lpszValue) : NULL);
+	PutEmuleProfile(lpszSection, lpszEntry, lpszValue ? (LPCSTR)StrToUtf8(CStringW(lpszValue)) : NULL);
 }
 
 bool CIni::GetBinary(LPCTSTR lpszEntry, BYTE **ppData, UINT *pBytes, LPCTSTR pszSection)
