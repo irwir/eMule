@@ -210,7 +210,7 @@ void CCorruptionBlackBox::VerifiedData(uint64 nStartPos, uint64 nEndPos)
 	for (INT_PTR i = 0; i < m_aaRecords[nPart].GetCount(); ++i) {
 		CCBBRecord *cbbRec = &m_aaRecords[nPart][i];
 		if (cbbRec->m_BBRStatus == BBR_NONE || cbbRec->m_BBRStatus == BBR_VERIFIED)
-			if (Split(*cbbRec, i, nRelStartPos, nRelEndPos)) {
+			if (Split(*cbbRec, nPart, nRelStartPos, nRelEndPos)) {
 				cbbRec = &m_aaRecords[nPart][i];
 				cbbRec->m_BBRStatus = BBR_VERIFIED;
 #ifdef _DEBUG
@@ -245,7 +245,8 @@ void CCorruptionBlackBox::CorruptedData(uint64 nStartPos, uint64 nEndPos)
 	for (INT_PTR i = 0; i < m_aaRecords[nPart].GetCount(); ++i) {
 		CCBBRecord *cbbRec = &m_aaRecords[nPart][i];
 		if (cbbRec->m_BBRStatus == BBR_NONE)
-			if (Split(*cbbRec, i, nRelStartPos, nRelEndPos)) {
+			if (Split(*cbbRec, nPart, nRelStartPos, nRelEndPos)) {
+				cbbRec = &m_aaRecords[nPart][i];
 				cbbRec->m_BBRStatus = BBR_CORRUPTED;
 				nDbgCorruptedBytes += cbbRec->m_nEndPos - cbbRec->m_nStartPos + 1;
 			}
