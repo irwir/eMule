@@ -1409,8 +1409,10 @@ bool CPartFile::SavePartFile(bool bDontOverrideBak)
 					pos = pos2; //step back; the outer loop will delete this item
 					break;
 				}
-				if (item->start != nEnd + 1)
+				if (item->start != nEnd + 1) {
+					pos = pos2; //step back; the outer loop will write this item
 					break;
+				}
 //				++dbgMerged;
 				nEnd = item->end;
 			}
