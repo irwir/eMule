@@ -106,7 +106,7 @@ UINT CPartFileWriteThread::RunInternal()
 	//Improper termination of asynchronous I/O follows...
 	//close file handles to release I/O completion port
 	while (!m_listPendingIO.IsEmpty())
-		WriteCompletionRoutine(0, m_listPendingIO.RemoveHead());
+		WriteCompletionRoutine(0, m_listPendingIO.GetHead());
 
 	::CloseHandle(m_hPort);
 	m_hPort = 0;
@@ -163,13 +163,14 @@ void CPartFileWriteThread::WriteCompletionRoutine(DWORD dwBytesWritten, const Ov
 		ASSERT(0);
 		return;
 	}
+	ASSERT(pOvWrite->pos);
+	m_listPendingIO.RemoveAt(pOvWrite->pos); //always, because pOvWrite is deleted below
+
 	CPartFile *pFile = pOvWrite->pFile;
 	if (m_Run) {
 		PartFileBufferedData *pBuffer = pOvWrite->pBuffer;
 		const DWORD dwWrite = (DWORD)(pBuffer->end - pBuffer->start + 1);
 
-		ASSERT(pOvWrite->pos);
-		m_listPendingIO.RemoveAt(pOvWrite->pos);
 		if (dwBytesWritten && dwWrite == dwBytesWritten) {
 			if (pFile) {
 				--pFile->m_iWrites;

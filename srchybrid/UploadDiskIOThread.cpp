@@ -128,7 +128,7 @@ UINT CUploadDiskIOThread::RunInternal()
 	//Improper termination of asynchronous I/O follows...
 	//close file handles to release the I/O completion port
 	while (!m_listPendingIO.IsEmpty())
-		ReadCompletionRoutine(0, m_listPendingIO.RemoveHead());
+		ReadCompletionRoutine(0, m_listPendingIO.GetHead());
 
 	::CloseHandle(m_hPort);
 	m_hPort = 0;
@@ -277,12 +277,12 @@ void CUploadDiskIOThread::ReadCompletionRoutine(DWORD dwRead, const OverlappedRe
 		return;
 	}
 	ASSERT(pOvRead->pFile && pOvRead->pos);
+	m_listPendingIO.RemoveAt(pOvRead->pos); //always, because pOvRead is deleted below
 
 	--pOvRead->pFile->nInUse;
 
 	CKnownFile *pKnownFile = pOvRead->pFile;
 	if (m_Run) {
-		m_listPendingIO.RemoveAt(pOvRead->pos);
 		bool bReadError = !dwRead;
 		if (bReadError)
 			Debug(_T("  Completed read, dwRead=0\n"));
