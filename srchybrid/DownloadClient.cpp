@@ -817,6 +817,10 @@ void CUpDownClient::SendBlockRequests()
 		return;
 	}
 
+	// Shareaza sends one block for each request packet, whatever the number of blocks in it, and otherwise one
+	// every second. With 3 blocks in a packet the other 2 wait for the timer.
+	const INT_PTR maxInPacket = (GetClientSoft() == SO_SHAREAZA) ? 1 : 3;
+
 	CTypedPtrList<CPtrList, Pending_Block_Struct*> listToRequest;
 	bool bI64Offsets = false;
 	for (POSITION pos = m_PendingBlocks_list.GetHeadPosition(); pos != NULL;) {
@@ -834,7 +838,7 @@ void CUpDownClient::SendBlockRequests()
 			bI64Offsets = true;
 		}
 		listToRequest.AddTail(pending);
-		if (listToRequest.GetCount() >= 3)
+		if (listToRequest.GetCount() >= maxInPacket)
 			break;
 	}
 
@@ -911,6 +915,14 @@ void CUpDownClient::SendBlockRequests()
 	// we want this packet to get out ASAP, especially for high-speed downloads
 	// so wake up the throttler if it was idle and fell asleep
 	theApp.uploadBandwidthThrottler->NewUploadDataAvailable();
+
+	if (maxInPacket == 1) { // Shareaza: send the other packets
+		int queued = 0;
+		for (POSITION pos1 = m_PendingBlocks_list.GetHeadPosition(); pos1 != NULL;)
+			queued += static_cast<int>(m_PendingBlocks_list.GetNext(pos1)->fQueued != 0);
+		if (queued < blockCount && queued < (int)m_PendingBlocks_list.GetCount())
+			SendBlockRequests();
+	}
 }
 
 /* Barry - Originally, this method wrote to disk only when a full 180k block
