@@ -323,9 +323,13 @@ public:
 
 #ifndef NOSOCKETSTATES
 						// netfinity: Check that socket is still valid. It might have got deleted.
-						if (!nErrorCode && pSocket == pWnd->m_pAsyncSocketExWindowData[message - WM_SOCKETEX_NOTIFY].m_pSocket) {
+						if (pSocket != pWnd->m_pAsyncSocketExWindowData[message - WM_SOCKETEX_NOTIFY].m_pSocket)
+							break;
+						if (!nErrorCode) {
 							if ((pSocket->m_nPendingEvents & (FD_READ | FD_FORCEREAD)) && pSocket->GetState() == connected)
 								pSocket->OnReceive(0);
+							if (pSocket != pWnd->m_pAsyncSocketExWindowData[message - WM_SOCKETEX_NOTIFY].m_pSocket)
+								break;
 							if ((pSocket->m_nPendingEvents & FD_WRITE) && pSocket->GetState() == connected)
 								pSocket->OnSend(0);
 						}
@@ -435,6 +439,9 @@ public:
 							pSocket->OnConnect(nErrorCode);
 
 #ifndef NOSOCKETSTATES
+						// The socket might have been deleted in OnConnect.
+						if (pSocket != pWnd->m_pAsyncSocketExWindowData[wParam].m_pSocket)
+							break;
 						if (!nErrorCode && pSocket->GetState() == connected) {
 							if ((pSocket->m_nPendingEvents & FD_READ) && pSocket->m_lEvent & FD_READ)
 								pSocket->OnReceive(0);
